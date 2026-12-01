@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package link.v1;
+
+option go_package = "github.com/Mooncake12-star/go-gateway/proto;proto";
+
+// LinkService 链路服务：负责短码生成与解析。
+service LinkService {
+  rpc CreateShortLink(CreateShortLinkRequest) returns (CreateShortLinkResponse);
+  rpc ResolveShortCode(ResolveShortCodeRequest) returns (ResolveShortCodeResponse);
+}
+
+message CreateShortLinkRequest {
+  string long_url = 1;
+  int64  user_id  = 2;
+}
+
+message CreateShortLinkResponse {
+  string short_code = 1;
+  string short_url  = 2;
+  string long_url   = 3;
+}
+
+message ResolveShortCodeRequest {
+  string short_code = 1;
+}
+
+message ResolveShortCodeResponse {
+  string long_url = 1;
+  bool   found    = 2;
+  // 命中来源：redis / mysql / bloom_miss，便于压测与观测
+  string source   = 3;
+}

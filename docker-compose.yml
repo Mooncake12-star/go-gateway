@@ -1,0 +1,83 @@
+services:
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.15
+    container_name: gg-etcd
+    command: >
+      /usr/local/bin/etcd
+      --name etcd1
+      --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379
+      --advertise-client-urls http://etcd:2379
+      --listen-peer-urls http://0.0.0.0:2380
+      --initial-advertise-peer-urls http://etcd:2380
+      --initial-cluster etcd1=http://etcd:2380
+    ports:
+      - "2379:2379"
+    volumes:
+      - etcd-data:/etcd-data
+
+  mysql:
+    image: mysql:8.0
+    container_name: gg-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: go_gateway
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot123"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: gg-redis
+    ports:
+      - "6379:6379"
+
+  user-service:
+    build:
+      context: .
+      dockerfile: deployments/user.Dockerfile
+    command: ["-config", "/app/configs/user.docker.yaml"]
+    depends_on:
+      etcd:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+    expose:
+      - "9001"
+
+  link-service:
+    build:
+      context: .
+      dockerfile: deployments/link.Dockerfile
+    command: ["-config", "/app/configs/link.docker.yaml"]
+    depends_on:
+      etcd:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    expose:
+      - "9002"
+
+  gateway:
+    build:
+      context: .
+      dockerfile: deployments/gateway.Dockerfile
+    command: ["-config", "/app/configs/gateway.docker.yaml"]
+    depends_on:
+      - user-service
+      - link-service
+    ports:
+      - "8080:8080"
+
+volumes:
+  etcd-data:
+  mysql-data:

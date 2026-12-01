@@ -1,0 +1,21 @@
+server:
+  addr: ":9001"
+  advertise_addr: "user-service:9001"
+  name: "user-service"
+  version: "1.0.0"
+
+etcd:
+  endpoints: ["etcd:2379"]
+  dial_timeout: "3s"
+
+mysql:
+  dsn: "root:root123@tcp(mysql:3306)/go_gateway?charset=utf8mb4&parseTime=True&loc=Local"
+  max_open_conns: 50
+  max_idle_conns: 10
+
+jwt:
+  secret: "go-gateway-secret-change-me-in-prod"
+  expire: "24h"
+
+log:
+  level: "info"

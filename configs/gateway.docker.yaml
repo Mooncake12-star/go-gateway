@@ -1,0 +1,28 @@
+server:
+  addr: ":8080"
+
+jwt:
+  secret: "go-gateway-secret-change-me-in-prod"
+  expire: "24h"
+
+ratelimit:
+  capacity: 200
+  refill_per_sec: 100
+
+circuit:
+  max_requests: 20
+  interval: "0s"
+  timeout: "5s"
+  failure_ratio: 0.5
+
+etcd:
+  endpoints: ["etcd:2379"]
+  dial_timeout: "3s"
+
+grpc:
+  user_service: "user-service"
+  link_service: "link-service"
+  dial_timeout: "3s"
+
+log:
+  level: "info"

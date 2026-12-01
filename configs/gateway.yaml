@@ -1,0 +1,30 @@
+server:
+  addr: ":8080"
+
+jwt:
+  secret: "go-gateway-secret-change-me-in-prod"
+  expire: "24h"
+
+# 令牌桶：每秒补充 refill_per_sec 个令牌，桶容量 capacity
+ratelimit:
+  capacity: 200
+  refill_per_sec: 100
+
+# 熔断器：失败率超过阈值后打开，timeout 后进入半开探测
+circuit:
+  max_requests: 20
+  interval: "0s"
+  timeout: "5s"
+  failure_ratio: 0.5
+
+etcd:
+  endpoints: ["127.0.0.1:2379"]
+  dial_timeout: "3s"
+
+grpc:
+  user_service: "user-service"
+  link_service: "link-service"
+  dial_timeout: "3s"
+
+log:
+  level: "info"

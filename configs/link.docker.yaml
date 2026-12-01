@@ -1,0 +1,31 @@
+server:
+  addr: ":9002"
+  advertise_addr: "link-service:9002"
+  name: "link-service"
+  version: "1.0.0"
+
+etcd:
+  endpoints: ["etcd:2379"]
+  dial_timeout: "3s"
+
+mysql:
+  dsn: "root:root123@tcp(mysql:3306)/go_gateway?charset=utf8mb4&parseTime=True&loc=Local"
+  max_open_conns: 100
+  max_idle_conns: 20
+
+redis:
+  addr: "redis:6379"
+  password: ""
+  db: 0
+
+bloom:
+  expected_items: 1000000
+  false_positive_rate: 0.0001
+
+cache:
+  ttl: "10m"
+
+base_url: "http://localhost:8080/s/"
+
+log:
+  level: "info"

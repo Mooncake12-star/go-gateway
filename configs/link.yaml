@@ -1,0 +1,33 @@
+server:
+  addr: ":9002"
+  advertise_addr: "127.0.0.1:9002"
+  name: "link-service"
+  version: "1.0.0"
+
+etcd:
+  endpoints: ["127.0.0.1:2379"]
+  dial_timeout: "3s"
+
+mysql:
+  dsn: "root:root123@tcp(127.0.0.1:3306)/go_gateway?charset=utf8mb4&parseTime=True&loc=Local"
+  max_open_conns: 100
+  max_idle_conns: 20
+
+redis:
+  addr: "127.0.0.1:6379"
+  password: ""
+  db: 0
+
+# 布隆过滤器：预计 100 万条短码，误判率万分之一
+bloom:
+  expected_items: 1000000
+  false_positive_rate: 0.0001
+
+cache:
+  ttl: "10m"
+
+# 短链域名前缀，用于生成完整短链
+base_url: "http://localhost:8080/s/"
+
+log:
+  level: "info"

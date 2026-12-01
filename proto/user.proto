@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package user.v1;
+
+option go_package = "github.com/Mooncake12-star/go-gateway/proto;proto";
+
+// UserService 用户服务：负责注册、登录与令牌校验。
+service UserService {
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+}
+
+message RegisterRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message RegisterResponse {
+  int64  id       = 1;
+  string username = 2;
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  string token     = 1;
+  int64  user_id   = 2;
+  string username  = 3;
+  int64  expires_in = 4; // 有效期（秒），供网关设置响应头
+}
+
+message ValidateTokenRequest {
+  string token = 1;
+}
+
+message ValidateTokenResponse {
+  bool   valid    = 1;
+  int64  user_id  = 2;
+  string username = 3;
+}
